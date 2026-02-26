@@ -1,0 +1,12 @@
+{
+  "scripts": {
+    "build": "esbuild interop.js --bundle --format=esm --minify --outfile=../wwwroot/interop.js",
+    "build-watch": "esbuild interop.js --bundle --format=esm --minify --watch --outfile=../wwwroot/interop.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.3"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "^2.4.0"
+  }
+}

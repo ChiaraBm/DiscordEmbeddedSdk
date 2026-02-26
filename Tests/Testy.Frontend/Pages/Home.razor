@@ -1,0 +1,135 @@
+﻿@page "/"
+
+@using DiscordEmbeddedSdk
+@using DiscordEmbeddedSdk.Data
+@using DiscordEmbeddedSdk.Events
+
+@inject DiscordSdkService SdkService
+@inject HttpClient HttpClient
+@inject IConfigurationRoot ConfigurationRoot
+
+<PageTitle>Home</PageTitle>
+
+<h1>Hello, world!</h1>
+
+Welcome to your new app.
+
+@if (HasLoaded)
+{
+    <span>You are in @ChannelName</span>
+
+    foreach (var userResult in Users)
+    {
+        <div>@userResult.Username</div>
+        <img src="@($"https://cdn.discordapp.com/avatars/{userResult.Id}/{userResult.Avatar}")"/>
+    }
+}
+
+@code
+{
+    private bool HasLoaded = false;
+
+    private User[] Users;
+    private string ChannelName;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            var clientId = ConfigurationRoot.GetValue<string>("Discord:ClientId");
+
+            Console.WriteLine(clientId);
+
+            await SdkService.SetupAsync(clientId);
+
+            SdkService.OnReady += async readyEvent =>
+            {
+                Console.WriteLine($"API Endpoint: {readyEvent.Config.ApiEndpoint}");
+
+                Console.WriteLine("Discord sdk ready");
+
+                var authorizeResult = await SdkService.AuthorizeAsync(clientId, [
+                    "identify",
+                    "guilds",
+                    "applications.commands",
+                    "rpc.activities.write",
+                    "guilds.members.read",
+                    "rpc.voice.read"
+                ], "none");
+
+                Console.WriteLine(authorizeResult.Code);
+
+                var response = await HttpClient.PostAsync("token", new StringContent(authorizeResult.Code));
+
+                var accessToken = await response.Content.ReadAsStringAsync();
+
+                Console.WriteLine(accessToken);
+
+                var result = await SdkService.AuthenticateAsync(accessToken);
+
+                Console.WriteLine($"Welcome back {result.User.Username}");
+
+                var channelId = await SdkService.GetCurrentChannelAsync();
+
+                Console.WriteLine($"Current channel id: {channelId}");
+
+                var channel = await SdkService.GetChannelAsync(channelId);
+
+                Console.WriteLine($"Current channel: {channel.Name} {channel.Type} {channel.VoiceStates.Count}");
+
+                foreach (var state in channel.VoiceStates)
+                {
+                    Console.WriteLine($"User: {state.User.Username} {state.Volume}");
+                }
+
+                ChannelName = channel.Name;
+                Users = channel.VoiceStates.Select(x => x.User).ToArray();
+
+                HasLoaded = true;
+                await InvokeAsync(StateHasChanged);
+
+                await SdkService.SetActivityAsync(new Activity()
+                {
+                    Type = 0,
+                    State = "Unalive",
+                    Details = "5 commits",
+                    Assets = new ActivityAssets()
+                    {
+                        LargeImage = "hecht",
+                        LargeText = "AAAAA",
+                        SmallImage = "hecht",
+                        SmallText = "BBB"
+                    }
+                });
+
+                //await SdkService.ShareLinkAsync("Jesper is HIV positive", "coolMegaNice");
+
+                var permissions = await SdkService.GetChannelPermissionsAsync();
+
+                Console.WriteLine($"A: {permissions.Permissions}");
+
+                await SdkService.SubscribeSpeakingStartAsync(channelId: channelId);
+            };
+
+            SdkService.OnError += async errorEvent => { Console.WriteLine($"Error: {errorEvent.Message}"); };
+
+            SdkService.OnSpeakingStart += async _ => { await SdkService.CloseAsync(RpcCloseCode.CloseNormal, "LOL"); };
+
+            await SdkService.SubscribeAsync(DiscordEventType.Ready);
+            await SdkService.SubscribeAsync(DiscordEventType.Error);
+
+            Console.WriteLine("Setup sdk done");
+
+            await SdkService.ReadyAsync();
+
+            await Task.Delay(1000);
+        }
+        catch (Exception e)
+        {
+            Console.WriteLine($"Error: {e}");
+        }
+    }
+}

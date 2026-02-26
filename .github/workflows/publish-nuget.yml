@@ -1,0 +1,60 @@
+name: "Nuget: publish"
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "DiscordEmbeddedSdk/**.csproj"
+    branches:
+      - main
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    
+    # Enable OIDC for package publishing
+    permissions:
+      id-token: write
+      contents: read
+    
+    steps:
+      ## Setup environment:
+      
+      # Fetch the code
+      - name: Checkout code
+        uses: actions/checkout@v3
+      
+      # Install dotnet 9
+      - name: Install .NET SDK
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: 9.0
+      
+      # Install bun
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      # Login into NuGet
+      - name: NuGet Login
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USERNAME }}
+      
+      ## Build:
+      
+      # Interop Script Bundle
+      - run: bun i
+        working-directory: DiscordEmbeddedSdk/Scripts
+
+      - run: bun run build
+        working-directory: DiscordEmbeddedSdk/Scripts
+      
+      ## Publish:
+      
+      - name: Publish DiscordEmbeddedSdk
+        uses: alirezanet/publish-nuget@v3.1.0
+        with:
+          PROJECT_FILE_PATH: DiscordEmbeddedSdk/DiscordEmbeddedSdk.csproj
+          TAG_COMMIT: false
+          NUGET_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}

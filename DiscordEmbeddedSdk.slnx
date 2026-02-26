@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/Testy.Api/Testy.Api.csproj" />
+    <Project Path="Tests/Testy.Frontend/Testy.Frontend.csproj" />
+  </Folder>
+  <Project Path="DiscordEmbeddedSdk/DiscordEmbeddedSdk.csproj" />
+</Solution>
