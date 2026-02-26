@@ -1,7 +1,7 @@
 namespace DiscordEmbeddedSdk.Data;
 
 /// <summary>
-/// Represents the type of a Discord channel.
+/// Represents the type of Discord channel.
 /// </summary>
 public enum ChannelType
 {

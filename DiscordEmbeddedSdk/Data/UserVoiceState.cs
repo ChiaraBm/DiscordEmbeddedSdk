@@ -1,9 +1,10 @@
 using System.Text.Json.Serialization;
+using DiscordEmbeddedSdk.Commands.Results;
 
 namespace DiscordEmbeddedSdk.Data;
 
 /// <summary>
-/// Represents the voice state of a user in a Discord voice channel, returned as part of <see cref="GetChannelResponse"/>.
+/// Represents the voice state of a user in a Discord voice channel, returned as part of <see cref="GetChannelResult"/>.
 /// </summary>
 public class UserVoiceState
 {

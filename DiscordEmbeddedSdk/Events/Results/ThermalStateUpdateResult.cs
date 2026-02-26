@@ -10,7 +10,6 @@ public class ThermalStateUpdateResult
 {
     /// <summary>
     /// The current thermal state of the device.
-    /// See <see cref="ThermalStateType"/> for possible values (e.g. <c>Nominal</c>, <c>Fair</c>, <c>Serious</c>, <c>Critical</c>).
     /// </summary>
     [JsonPropertyName("thermal_state")]
     public int ThermalState { get; set; }
