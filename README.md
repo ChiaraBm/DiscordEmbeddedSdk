@@ -11,7 +11,7 @@ A Blazor wrapper around the Discord Embedded App SDK. It handles JavaScript inte
 Register the service in your DI container:
 
 ```csharp
-builder.Services.AddDiscordEmbedSdk();
+builder.Services.AddDiscordEmbeddedSdk();
 ```
 
 ## Getting Started
